@@ -1,0 +1,50 @@
+<form class="filter-bar card mb-4" method="get" action="${filterAction}">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">QBR</label>
+                <select name="qbr" class="form-select form-select-sm">
+                    <option value="">All QBRs</option>
+                    <c:forEach var="q" items="${qbrOptions}">
+                        <option value="${q}" ${criteria.qbr == q ? 'selected' : ''}>${q}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tribe</label>
+                <select name="tribe" class="form-select form-select-sm">
+                    <option value="">All Tribes</option>
+                    <c:forEach var="t" items="${tribeOptions}">
+                        <option value="${t}" ${criteria.tribe == t ? 'selected' : ''}>${t}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Sector</label>
+                <select name="sector" class="form-select form-select-sm">
+                    <option value="">All Sectors</option>
+                    <c:forEach var="s" items="${sectorOptions}">
+                        <option value="${s}" ${criteria.sector == s ? 'selected' : ''}>${s}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <c:forEach var="st" items="${statusOptions}">
+                        <option value="${st}" ${criteria.status == st ? 'selected' : ''}>${st}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Search CR ID / Title</label>
+                <input type="text" name="search" class="form-control form-control-sm"
+                       value="${criteria.search}" placeholder="Search...">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+            </div>
+        </div>
+    </div>
+</form>

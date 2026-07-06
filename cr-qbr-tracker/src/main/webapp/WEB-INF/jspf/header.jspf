@@ -1,0 +1,11 @@
+<header class="top-header">
+    <div>
+        <h4 class="mb-0">${pageTitle}</h4>
+    </div>
+    <div class="user-info">
+        <c:if test="${not empty sessionScope.loggedInUser}">
+            <span class="text-muted me-2">${sessionScope.loggedInUser.username}</span>
+            <span class="badge bg-secondary">${sessionScope.loggedInUser.role}</span>
+        </c:if>
+    </div>
+</header>

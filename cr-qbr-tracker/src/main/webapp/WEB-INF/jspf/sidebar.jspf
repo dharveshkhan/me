@@ -1,0 +1,31 @@
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <h5>CR QBR Tracker</h5>
+        <small>Enterprise Dashboard</small>
+    </div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link ${activeNav == 'dashboard' ? 'active' : ''}" href="${pageContext.request.contextPath}/dashboard">
+                Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link ${activeNav == 'cr-list' ? 'active' : ''}" href="${pageContext.request.contextPath}/cr/list">
+                CR List
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link ${activeNav == 'cr-add' ? 'active' : ''}" href="${pageContext.request.contextPath}/cr/add">
+                Add CR
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link ${activeNav == 'reports' ? 'active' : ''}" href="${pageContext.request.contextPath}/reports">
+                Reports
+            </a>
+        </li>
+        <li class="nav-item mt-auto">
+            <a class="nav-link text-warning" href="${pageContext.request.contextPath}/logout">Logout</a>
+        </li>
+    </ul>
+</nav>
