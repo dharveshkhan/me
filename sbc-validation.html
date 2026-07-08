@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SBC Endpoint Parameter Validations</title>
+  <link href="https://fonts.googleapis.com/css?family=Merriweather|Montserrat&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal-dark: #11999E;
+      --teal: #66BFBF;
+      --teal-light: #E4F9F5;
+      --teal-lighter: #EAF6F6;
+      --ink: #40514E;
+      --err: #c0392b;
+      --ok: #1e8449;
+      --amber: #b9770e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Merriweather', serif;
+      color: var(--ink);
+      background: var(--teal-lighter);
+    }
+
+    header {
+      background: var(--teal-light);
+      padding: 32px 20px 26px;
+      text-align: center;
+      border-bottom: 4px dotted var(--teal);
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--teal-dark);
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 18px;
+    }
+
+    .profile-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: #fff;
+      border: 1px solid var(--teal);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+
+    .profile-bar strong {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--teal-dark);
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 2px solid var(--teal-dark);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .seg button {
+      border: 0;
+      background: #fff;
+      color: var(--teal-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      padding: 9px 18px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .seg button.active {
+      background: var(--teal-dark);
+      color: #fff;
+    }
+
+    .legend {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--ink);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    .tag.M { background: #fdecea; color: var(--err); }
+    .tag.O { background: #eafaf1; color: var(--ok); }
+    .tag.RO { background: #eef2f3; color: #566; }
+    .tag.D { background: #f4f4f4; color: #999; }
+
+    form {
+      background: #fff;
+      border: 1px solid var(--teal);
+      border-radius: 10px;
+      padding: 10px 24px 24px;
+    }
+
+    .field {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--teal-lighter);
+    }
+
+    .field:last-of-type {
+      border-bottom: 0;
+    }
+
+    .field.disabled {
+      opacity: 0.5;
+    }
+
+    .field label {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .field .hint {
+      font-size: 0.75rem;
+      color: #6b7a77;
+      margin: 0 0 8px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cdddd9;
+      border-radius: 7px;
+      font-family: 'Merriweather', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--teal-dark);
+    }
+
+    .field input[readonly] {
+      background: #f4f6f6;
+      color: #7c8a87;
+      cursor: not-allowed;
+    }
+
+    .field.invalid input,
+    .field.invalid select,
+    .field.invalid textarea {
+      border-color: var(--err);
+      background: #fff8f7;
+    }
+
+    .msg {
+      font-size: 0.76rem;
+      margin-top: 6px;
+      min-height: 14px;
+    }
+
+    .msg.error { color: var(--err); }
+
+    .counter {
+      float: right;
+      font-size: 0.72rem;
+      color: #8a9794;
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 26px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn.primary { background: var(--teal-dark); color: #fff; }
+    .btn.primary:hover { background: #0d7d81; }
+    .btn.ghost { background: #fff; color: var(--teal-dark); border: 2px solid var(--teal-dark); }
+
+    .banner {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .banner.ok { display: block; background: #eafaf1; color: var(--ok); border: 1px solid #b7e4c7; }
+    .banner.bad { display: block; background: #fdecea; color: var(--err); border: 1px solid #f5c6cb; }
+
+    footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #8a9794;
+      padding: 30px 10px 40px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>SBC Endpoint Parameter Validations</h1>
+    <p>Interactive demo of Q21 SBC vs Cloud SBC endpoint configuration rules</p>
+  </header>
+
+  <div class="wrap">
+    <div class="profile-bar">
+      <strong>Profile:</strong>
+      <div class="seg" id="profileSeg">
+        <button type="button" data-profile="q21" class="active">Q21 SBC</button>
+        <button type="button" data-profile="cloud">Cloud SBC</button>
+      </div>
+      <div class="legend">
+        <span><span class="tag M">M</span> Mandatory</span>
+        <span><span class="tag O">O</span> Optional</span>
+        <span><span class="tag RO">RO</span> Read only</span>
+        <span><span class="tag D">D</span> Disabled</span>
+      </div>
+    </div>
+
+    <form id="sbcForm" novalidate>
+      <div id="fields"></div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Validate &amp; Save</button>
+        <button type="reset" class="btn ghost" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="banner" id="banner"></div>
+    </form>
+  </div>
+
+  <footer>
+    Sample validation page &middot; parameter mapping per Q21 SBC / Cloud SBC specification.
+  </footer>
+
+  <script>
+    // Field configuration derived directly from the parameter mapping table.
+    // rule: M = Mandatory, O = Optional, RO = Read only, D = Disabled (hidden/greyed)
+    // type: lov (dropdown) | number | text
+    const FIELDS = [
+      {
+        key: 'selectionOrder',
+        label: 'Endpoint selection order',
+        type: 'lov',
+        q21: { rule: 'M', options: ['Mixed', 'None', 'Priority Based', 'Proportional', 'Round Robin'] },
+        cloud: { rule: 'M', options: ['Sequence', 'Round Robin', 'All Proportion'] },
+        remark: 'For Cloud SBC, this is "Route Prioritization".'
+      },
+      {
+        key: 'realm',
+        label: 'Realm',
+        type: 'lov',
+        q21: { rule: 'M', options: ['public', 'public sig-ipsec', 'public sigmed-ipsec'] },
+        cloud: { rule: 'D' }
+      },
+      {
+        key: 'priority',
+        label: 'Endpoint priority',
+        type: 'lov',
+        q21: { rule: 'O', options: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+        cloud: { rule: 'D' }
+      },
+      {
+        key: 'callDirection',
+        label: 'Endpoint call direction',
+        type: 'lov',
+        q21: { rule: 'M', options: ['Send_and_receive', 'Receive_only', 'Send_only'] },
+        cloud: { rule: 'M', options: ['Send_and_receive', 'Receive_only', 'Send_only'] },
+        remark: 'Same LoV for both; values to be mapped in future for auto activation.'
+      },
+      {
+        key: 'transportProtocol',
+        label: 'Endpoint transport protocol',
+        type: 'lov',
+        q21: { rule: 'M', options: ['UDP', 'TCP'], default: 'UDP' },
+        cloud: { rule: 'M', options: ['UDP', 'TCP', 'TLS'], default: 'UDP' },
+        remark: 'Default value = "UDP".'
+      },
+      {
+        key: 'transportPort',
+        label: 'Endpoint transport port',
+        type: 'number',
+        q21: { rule: 'RO', default: '5060' },
+        cloud: { rule: 'RO', default: '5060' },
+        remark: 'Read only. Default value = "5060".'
+      },
+      {
+        key: 'state',
+        label: 'Endpoint state',
+        type: 'lov',
+        q21: { rule: 'M', options: ['Enabled', 'Disabled_Egress'], default: 'Enabled' },
+        cloud: { rule: 'D' },
+        remark: 'Default value = Enabled.'
+      },
+      {
+        key: 'cpsRate',
+        label: 'Endpoint CPS rate',
+        type: 'number',
+        q21: { rule: 'O' },
+        cloud: { rule: 'D' }
+      },
+      {
+        key: 'capTotal',
+        label: 'Endpoint session capacity Total',
+        type: 'number',
+        q21: { rule: 'O' },
+        cloud: { rule: 'O' },
+        remark: 'Cloud SBC: Call Limit (CAC).'
+      },
+      {
+        key: 'capIngress',
+        label: 'Endpoint session capacity Ingress',
+        type: 'number',
+        q21: { rule: 'O' },
+        cloud: { rule: 'O' },
+        remark: 'Cloud SBC: Ingress Call Limit.'
+      },
+      {
+        key: 'capEgress',
+        label: 'Endpoint session capacity Egress',
+        type: 'number',
+        q21: { rule: 'O' },
+        cloud: { rule: 'O' },
+        remark: 'Cloud SBC: Egress Call Limit.'
+      },
+      {
+        key: 'codecPolicy',
+        label: 'Codec policy',
+        type: 'lov',
+        q21: { rule: 'O', options: ['HD_T38_codec_profile', 'HD_codec_profile', 'Standard_codec_profile'] },
+        cloud: { rule: 'M', options: ['WB-FAX_PSP', 'WB-NO-FAX_PSP', 'GENERIC-FAX_PSP', 'GENERIC-NO-FAX_PSP'], default: 'GENERIC-FAX_PSP' },
+        remark: 'Cloud SBC default: GENERIC-FAX_PSP.'
+      },
+      {
+        key: 'codecPolicyDesc',
+        label: 'Codec policy description',
+        type: 'text',
+        q21: { rule: 'RO' },
+        cloud: { rule: 'RO' },
+        remark: 'Read only. Auto-filled from the "Codec policy" selection.'
+      },
+      {
+        key: 'techComment',
+        label: 'TG SBC End Point Tech Comment',
+        type: 'text',
+        maxLength: 512,
+        q21: { rule: 'O' },
+        cloud: { rule: 'O' },
+        remark: 'Free text, up to 512 characters.'
+      }
+    ];
+
+    // Mapping used to auto-populate the read-only "Codec policy description".
+    const CODEC_DESC = {
+      HD_T38_codec_profile: 'High-definition profile with T.38 fax support.',
+      HD_codec_profile: 'High-definition wideband voice profile.',
+      Standard_codec_profile: 'Standard narrowband voice profile.',
+      'WB-FAX_PSP': 'Wideband packet service profile with fax.',
+      'WB-NO-FAX_PSP': 'Wideband packet service profile without fax.',
+      'GENERIC-FAX_PSP': 'Generic packet service profile with fax.',
+      'GENERIC-NO-FAX_PSP': 'Generic packet service profile without fax.'
+    };
+
+    let currentProfile = 'q21';
+    const fieldsEl = document.getElementById('fields');
+    const bannerEl = document.getElementById('banner');
+
+    function ruleTag(rule) {
+      const map = { M: 'M', O: 'O', RO: 'RO', D: 'D' };
+      const title = { M: 'Mandatory', O: 'Optional', RO: 'Read only', D: 'Disabled' };
+      return `<span class="tag ${map[rule]}" title="${title[rule]}">${map[rule]}</span>`;
+    }
+
+    function render() {
+      fieldsEl.innerHTML = '';
+      bannerEl.className = 'banner';
+      bannerEl.textContent = '';
+
+      FIELDS.forEach(function (f) {
+        const cfg = f[currentProfile];
+        if (cfg.rule === 'D') {
+          // Disabled parameters are shown greyed-out and not editable/validated.
+          const div = document.createElement('div');
+          div.className = 'field disabled';
+          div.innerHTML = `<label>${f.label} ${ruleTag('D')}</label>
+            <p class="hint">Not applicable for ${currentProfile === 'q21' ? 'Q21 SBC' : 'Cloud SBC'}.</p>`;
+          fieldsEl.appendChild(div);
+          return;
+        }
+
+        const readOnly = cfg.rule === 'RO';
+        const div = document.createElement('div');
+        div.className = 'field';
+        div.dataset.key = f.key;
+
+        let control = '';
+        if (f.type === 'lov') {
+          const opts = ['<option value="">-- select --</option>']
+            .concat((cfg.options || []).map(function (o) {
+              const sel = cfg.default === o ? ' selected' : '';
+              return `<option value="${o}"${sel}>${o}</option>`;
+            }));
+          control = `<select name="${f.key}" ${readOnly ? 'disabled' : ''}>${opts.join('')}</select>`;
+        } else if (f.type === 'number') {
+          control = `<input type="number" name="${f.key}" min="0" step="1"
+            value="${cfg.default || ''}" ${readOnly ? 'readonly' : ''}
+            placeholder="${readOnly ? '' : 'enter a number'}">`;
+        } else {
+          const ml = f.maxLength ? `maxlength="${f.maxLength}"` : '';
+          control = `<input type="text" name="${f.key}" ${ml}
+            value="${cfg.default || ''}" ${readOnly ? 'readonly' : ''}
+            placeholder="${readOnly ? 'auto-filled' : 'enter text'}">`;
+        }
+
+        const counter = f.maxLength ? `<span class="counter" data-for="${f.key}">0 / ${f.maxLength}</span>` : '';
+        const remark = f.remark ? `<p class="hint">${f.remark}</p>` : '';
+
+        div.innerHTML = `<label>${f.label} ${ruleTag(cfg.rule)}${counter}</label>
+          ${remark}
+          ${control}
+          <div class="msg"></div>`;
+        fieldsEl.appendChild(div);
+      });
+
+      wireDynamic();
+    }
+
+    function wireDynamic() {
+      // Char counter for the tech comment.
+      const comment = document.querySelector('[name="techComment"]');
+      if (comment) {
+        const counter = document.querySelector('.counter[data-for="techComment"]');
+        const update = function () { counter.textContent = comment.value.length + ' / 512'; };
+        comment.addEventListener('input', update);
+        update();
+      }
+
+      // Codec policy -> auto-fill read-only description.
+      const codec = document.querySelector('[name="codecPolicy"]');
+      const desc = document.querySelector('[name="codecPolicyDesc"]');
+      if (codec && desc) {
+        const sync = function () { desc.value = CODEC_DESC[codec.value] || ''; };
+        codec.addEventListener('change', sync);
+        sync();
+      }
+    }
+
+    function setError(field, message) {
+      const div = document.querySelector('.field[data-key="' + field + '"]');
+      if (!div) return;
+      div.classList.add('invalid');
+      div.querySelector('.msg').className = 'msg error';
+      div.querySelector('.msg').textContent = message;
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.field.invalid').forEach(function (d) {
+        d.classList.remove('invalid');
+        const m = d.querySelector('.msg');
+        if (m) { m.className = 'msg'; m.textContent = ''; }
+      });
+    }
+
+    function validate() {
+      clearErrors();
+      let ok = true;
+      const data = {};
+
+      FIELDS.forEach(function (f) {
+        const cfg = f[currentProfile];
+        if (cfg.rule === 'D' || cfg.rule === 'RO') {
+          const el = document.querySelector('[name="' + f.key + '"]');
+          if (el) data[f.key] = el.value;
+          return;
+        }
+
+        const el = document.querySelector('[name="' + f.key + '"]');
+        if (!el) return;
+        const val = (el.value || '').trim();
+        data[f.key] = val;
+
+        if (cfg.rule === 'M' && val === '') {
+          setError(f.key, 'This field is mandatory.');
+          ok = false;
+          return;
+        }
+
+        if (val !== '' && f.type === 'lov' && cfg.options && cfg.options.indexOf(val) === -1) {
+          setError(f.key, 'Value is not part of the allowed list.');
+          ok = false;
+          return;
+        }
+
+        if (val !== '' && f.type === 'number') {
+          const n = Number(val);
+          if (!Number.isInteger(n) || n < 0) {
+            setError(f.key, 'Enter a non-negative whole number.');
+            ok = false;
+            return;
+          }
+        }
+
+        if (f.maxLength && val.length > f.maxLength) {
+          setError(f.key, 'Maximum ' + f.maxLength + ' characters allowed.');
+          ok = false;
+        }
+      });
+
+      return { ok: ok, data: data };
+    }
+
+    document.getElementById('profileSeg').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-profile]');
+      if (!btn) return;
+      currentProfile = btn.dataset.profile;
+      this.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      render();
+    });
+
+    document.getElementById('sbcForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const result = validate();
+      if (result.ok) {
+        bannerEl.className = 'banner ok';
+        bannerEl.textContent = 'Validation passed \u2713  Endpoint configuration for '
+          + (currentProfile === 'q21' ? 'Q21 SBC' : 'Cloud SBC') + ' is valid and ready to save.';
+        console.log('Saved payload:', result.data);
+      } else {
+        bannerEl.className = 'banner bad';
+        bannerEl.textContent = 'Validation failed \u2717  Please fix the highlighted fields.';
+      }
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    });
+
+    document.getElementById('sbcForm').addEventListener('reset', function () {
+      setTimeout(render, 0);
+    });
+
+    render();
+  </script>
+</body>
+
+</html>
