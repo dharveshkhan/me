@@ -270,6 +270,7 @@
 
       <div class="actions">
         <button type="submit" class="btn primary">Validate &amp; Save</button>
+        <button type="button" class="btn ghost" id="downloadBtn">Download config</button>
         <button type="reset" class="btn ghost" id="resetBtn">Reset</button>
       </div>
 
@@ -583,6 +584,39 @@
 
     document.getElementById('sbcForm').addEventListener('reset', function () {
       setTimeout(render, 0);
+    });
+
+    // Export the validated endpoint configuration as a downloadable JSON file.
+    document.getElementById('downloadBtn').addEventListener('click', function () {
+      const result = validate();
+      if (!result.ok) {
+        bannerEl.className = 'banner bad';
+        bannerEl.textContent = 'Cannot download \u2717  Please fix the highlighted fields first.';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        return;
+      }
+
+      const payload = {
+        profile: currentProfile === 'q21' ? 'Q21 SBC' : 'Cloud SBC',
+        exportedAt: new Date().toISOString(),
+        parameters: result.data
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sbc-endpoint-' + currentProfile + '-config.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      bannerEl.className = 'banner ok';
+      bannerEl.textContent = 'Configuration downloaded \u2713  '
+        + (currentProfile === 'q21' ? 'Q21 SBC' : 'Cloud SBC')
+        + ' endpoint config saved as JSON.';
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     });
 
     render();
